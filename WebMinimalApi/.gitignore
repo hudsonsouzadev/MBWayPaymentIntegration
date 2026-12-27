@@ -43,6 +43,13 @@ bld/
 # Visual Studio 2017 auto generated files
 Generated\ Files/
 
+# Build artifacts
+artifacts/
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+
 # MSTest test Results
 [Tt]est[Rr]esult*/
 [Bb]uild[Ll]og.*

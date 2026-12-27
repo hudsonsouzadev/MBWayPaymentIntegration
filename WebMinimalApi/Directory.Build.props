@@ -4,5 +4,11 @@
 	<TargetFramework>net9.0</TargetFramework>
 	<ImplicitUsings>enable</ImplicitUsings>
 	<Nullable>enable</Nullable>
+    <ArtifactsPath>$(MSBuildProjectDirectory)\..\..\artifacts</ArtifactsPath>
+  </PropertyGroup>
+
+  <!-- The C# Dev Kit injects a build task that needs .NET 10 into VS Code terminals. SDK 9 cannot load it (MSB4062). -->
+  <PropertyGroup Condition="$([MSBuild]::VersionLessThan('$(MSBuildVersion)', '18.0'))">
+    <EnableProjectDataOnBuild>false</EnableProjectDataOnBuild>
   </PropertyGroup>
 </Project>
