@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+      <title>Payment Flow | MB WAY Payment Integration </title>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <meta name="title" content="Payment Flow | MB WAY Payment Integration ">
+      
+      
+      <link rel="icon" href="../images/favicon.svg">
+      <link rel="stylesheet" href="../public/docfx.min.css">
+      <link rel="stylesheet" href="../public/main.css">
+      <meta name="docfx:navrel" content="../toc.html">
+      <meta name="docfx:tocrel" content="toc.html">
+      
+      <meta name="docfx:rel" content="../">
+      
+      
+      <meta name="docfx:docurl" content="https://github.com/hudsonsouzadev/MBWayPaymentIntegration/blob/main/docs/articles/payment-flow.md/#L1">
+      <meta name="loc:inThisArticle" content="In this article">
+      <meta name="loc:searchResultsCount" content="{count} results for &quot;{query}&quot;">
+      <meta name="loc:searchNoResults" content="No results for &quot;{query}&quot;">
+      <meta name="loc:tocFilter" content="Filter by title">
+      <meta name="loc:nextArticle" content="Next">
+      <meta name="loc:prevArticle" content="Previous">
+      <meta name="loc:pagePrev" content="Previous">
+      <meta name="loc:pageNext" content="Next">
+      <meta name="loc:anchor" content="Anchor">
+      <meta name="loc:themeLight" content="Light">
+      <meta name="loc:themeDark" content="Dark">
+      <meta name="loc:themeAuto" content="Auto">
+      <meta name="loc:changeTheme" content="Change theme">
+      <meta name="loc:changeVersion" content="Change version">
+      <meta name="loc:changeLocale" content="Change locale">
+      <meta name="loc:changeMoniker" content="Change moniker">
+      <meta name="loc:copy" content="Copy">
+      <meta name="loc:downloadPdf" content="Download PDF">
+
+      <script type="module" src="./../public/docfx.min.js"></script>
+
+      <script>
+        const theme = localStorage.getItem('theme') || 'auto'
+        document.documentElement.setAttribute('data-bs-theme', theme === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme)
+      </script>
+
+  </head>
+
+  <body class="tex2jax_ignore" data-layout="" data-yaml-mime="">
+    <header class="bg-body border-bottom">
+      <nav id="autocollapse" class="navbar navbar-expand-md" role="navigation">
+        <div class="container-xxl flex-nowrap">
+          <a class="navbar-brand" href="../index.html">
+            <img id="logo" class="svg" src="../images/logo.svg" alt="MB WAY Payment Integration">
+            MB WAY Payment Integration
+          </a>
+          <button class="btn btn-lg d-md-none border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navpanel" aria-controls="navpanel" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="bi bi-three-dots"></i>
+          </button>
+          <div class="collapse navbar-collapse" id="navpanel">
+            <div id="navbar">
+              <form class="search" role="search" id="search">
+                <i class="bi bi-search"></i>
+                <input class="form-control" id="search-query" type="search" disabled placeholder="Search" autocomplete="off" aria-label="Search">
+              </form>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="container-xxl">
+      <div class="toc-offcanvas">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="tocOffcanvas" aria-labelledby="tocOffcanvasLabel">
+          <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="tocOffcanvasLabel">Table of Contents</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#tocOffcanvas" aria-label="Close"></button>
+          </div>
+          <div class="offcanvas-body">
+            <nav class="toc" id="toc"></nav>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="actionbar">
+          <button class="btn btn-lg border-0 d-md-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#tocOffcanvas" aria-controls="tocOffcanvas" aria-expanded="false" aria-label="Show table of contents">
+            <i class="bi bi-list"></i>
+          </button>
+
+          <nav id="breadcrumb"></nav>
+        </div>
+
+        <article data-uid="">
+<h1 id="payment-flow">Payment Flow</h1>
+
+<p>Creating a payment takes two calls to SIBS. The customer is contacted only by the second one.</p>
+<pre><code class="lang-mermaid">sequenceDiagram
+    participant Client
+    participant API
+    participant SIBS
+    participant Customer
+    Client-&gt;&gt;API: POST /payments
+    API-&gt;&gt;SIBS: Create checkout (Bearer token)
+    SIBS--&gt;&gt;API: Transaction ID and signature
+    API-&gt;&gt;SIBS: MB WAY purchase (Digest signature)
+    SIBS-&gt;&gt;Customer: Approval request in the app
+    API--&gt;&gt;Client: 202 Accepted
+    Customer-&gt;&gt;SIBS: Approves or declines
+    SIBS-&gt;&gt;API: Webhook with the result
+    API--&gt;&gt;SIBS: Acknowledgment
+</code></pre>
+<p>A <code>202 Accepted</code> response does not mean that the customer has paid. Deliver the order only when the status is <code>Paid</code>.</p>
+<h2 id="statuses">Statuses</h2>
+<table>
+<thead>
+<tr>
+<th>SIBS status</th>
+<th>API status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Success</code></td>
+<td><code>Paid</code></td>
+<td>The customer was charged</td>
+</tr>
+<tr>
+<td><code>Declined</code></td>
+<td><code>Declined</code></td>
+<td>The payment was declined</td>
+</tr>
+<tr>
+<td><code>Timeout</code></td>
+<td><code>Expired</code></td>
+<td>The payment was not approved in time</td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td><code>Failed</code></td>
+<td>The payment failed</td>
+</tr>
+<tr>
+<td>Any other value</td>
+<td>Unchanged</td>
+<td>A new payment stays <code>Pending</code></td>
+</tr>
+</tbody>
+</table>
+<p>If SIBS reports a paid amount or currency that differs from the original payment, the API logs an error and leaves the status unchanged.</p>
+<h2 id="duplicate-charges">Duplicate charges</h2>
+<ul>
+<li>An order that is <code>Paid</code>, <code>Pending</code> or being created is refused with <code>409 Conflict</code>. After <code>Declined</code>, <code>Expired</code> or <code>Failed</code>, the same order can be tried again.</li>
+<li>Calls to SIBS are not retried automatically, because a retry could send the customer a second request.</li>
+<li>If the purchase call ends without a conclusive answer, such as a timeout, the payment stays <code>Pending</code>. The customer may already have received the request.</li>
+</ul>
+<h2 id="error-responses">Error responses</h2>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Endpoint</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>400</code></td>
+<td><code>POST /payments</code></td>
+<td>A field is invalid</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td><code>GET /payments/{transactionId}</code></td>
+<td>The transaction is unknown</td>
+</tr>
+<tr>
+<td><code>409</code></td>
+<td><code>POST /payments</code></td>
+<td>The order is paid or has a payment in progress</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td><code>POST /payments</code></td>
+<td>More than 10 requests in a minute from the same IP address</td>
+</tr>
+<tr>
+<td><code>502</code></td>
+<td><code>POST /payments</code></td>
+<td>SIBS was unavailable during checkout, or rejected the checkout or purchase</td>
+</tr>
+</tbody>
+</table>
+<p>If a status lookup fails, <code>GET /payments/{transactionId}</code> still returns <code>200</code> with the last known status.</p>
+
+</article>
+
+        <div class="contribution d-print-none">
+          <a href="https://github.com/hudsonsouzadev/MBWayPaymentIntegration/blob/main/docs/articles/payment-flow.md/#L1" class="edit-link">Edit this page</a>
+        </div>
+
+        <div class="next-article d-print-none border-top" id="nextArticle"></div>
+
+      </div>
+
+      <div class="affix">
+        <nav id="affix"></nav>
+      </div>
+    </main>
+
+    <div class="container-xxl search-results" id="search-results"></div>
+
+    <footer class="border-top text-secondary">
+      <div class="container-xxl">
+        <div class="flex-fill">
+          MB WAY Payment Integration · MIT License
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
