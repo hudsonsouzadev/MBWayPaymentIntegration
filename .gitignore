@@ -11,6 +11,11 @@
 *.sln.docstates
 *.env
 
+# DocFX generated files
+/docs/_site/
+/docs/api/
+/docs/obj/
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
