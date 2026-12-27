@@ -5,6 +5,9 @@
   <img src="https://skillicons.dev/icons?i=cs" alt="C#" width="50" height="50" />
   <img src=".github/assets/mbway.svg" alt="MB WAY" width="50" height="50" />
   <img src=".github/assets/sibs.svg" alt="SIBS" width="50" height="50" />
+  <img src=".github/assets/swagger.svg" alt="Swagger" width="50" height="50" />
+  <img src=".github/assets/openapi.svg" alt="OpenAPI" width="50" height="50" />
+  <img src=".github/assets/https.svg" alt="HTTPS" width="50" height="50" />
 </p>
 
 A .NET 9 API that charges customers through MB WAY, using the SIBS Payment Gateway v2.
@@ -29,6 +32,8 @@ dotnet run --project src/Api
 
 Swagger is available at http://localhost:5008/swagger. Requests go to the SIBS sandbox unless you change `Sibs__BaseUrl`.
 
+To serve the API over HTTPS, add `--launch-profile https` and use https://localhost:7090/swagger.
+
 ## Endpoints
 
 | Method | Route | Description |
@@ -52,4 +57,4 @@ A payment starts as `Pending` and ends as `Paid`, `Declined`, `Expired` or `Fail
 
 ## License
 
-[MIT](LICENSE). MB WAY and SIBS logos belong to their respective owners.
+[MIT](LICENSE). Logos belong to their respective owners.
