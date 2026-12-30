@@ -1,0 +1,8 @@
+# LF in the repository, whatever the operating system
+* text=auto
+
+# Git runs the hooks with sh, which does not accept CRLF
+.husky/* text eol=lf
+
+# Third-party code does not count towards the languages of the repository
+third_party/** linguist-vendored
